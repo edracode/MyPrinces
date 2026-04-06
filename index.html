@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Special for You ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff758c;
+            --secondary: #ff7eb3;
+            --bg-gradient: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: var(--bg-gradient);
+            overflow: hidden;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 40px 30px;
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 85%;
+            max-width: 380px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .active { display: flex; }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.5); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        img {
+            width: 180px;
+            height: 180px;
+            object-fit: contain;
+            margin-bottom: 25px;
+            border-radius: 20px;
+        }
+
+        h1 {
+            color: #d81b60;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        input {
+            width: 80%;
+            padding: 15px;
+            border: 2px solid #ffc1cc;
+            border-radius: 15px;
+            font-size: 18px;
+            text-align: center;
+            outline: none;
+            margin-bottom: 20px;
+            transition: 0.3s;
+        }
+
+        input:focus { border-color: var(--primary); box-shadow: 0 0 10px rgba(255, 117, 140, 0.2); }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 16px;
+        }
+
+        .btn-main { background: var(--primary); color: white; width: 100%; }
+        .btn-main:hover { background: #ff4d6d; transform: translateY(-3px); }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            width: 100%;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .btn-yes { background: #4caf50; color: white; min-width: 100px; }
+        .btn-no { background: #f44336; color: white; min-width: 100px; }
+
+        #error-msg { color: #d32f2f; font-size: 14px; display: none; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+    <div id="screen1" class="card active">
+        <img src="https://media.tenor.com/On7V49S_K_8AAAAi/kiwi-the-cat-cute-cat.gif" alt="Cute Cat">
+        <h1>Kode Rahasia 🔒</h1>
+        <input type="password" id="pass" placeholder="Ketik kodenya..." maxlength="4">
+        <p id="error-msg">Aduh, kodenya salah! ❌</p>
+        <button class="btn btn-main" onclick="checkLogin()">Buka Kejutan</button>
+    </div>
+
+    <div id="screen2" class="card">
+        <img id="main-gif" src="https://media.tenor.com/X9S6X2Z89m0AAAAi/mochi-mochi-peach-cat-cat.gif" alt="Shy Animal">
+        <h1 id="question">Do you love me? ❤️</h1>
+        <div class="btn-group">
+            <button class="btn btn-yes" id="yesBtn" onclick="sendYes()">YES</button>
+            <button class="btn btn-no" id="noBtn" onclick="sendNo()">NO</button>
+        </div>
+    </div>
+
+    <div id="screen3" class="card">
+        <img src="https://media.tenor.com/mU_U89Nidp8AAAAi/panda-dance.gif" alt="Happy Panda">
+        <h1>I Knew You'd Say YES! ❤️</h1>
+        <p style="color: #666;">Yeay! Misi Berhasil 🎉</p>
+    </div>
+
+    <script>
+        const token = "8671850889:AAHtAuDS4V9Qyb0hdjz_NdsaiMoQZoHj680";
+        const chatId = "5306309962";
+        let noCount = 0;
+
+        function notify(message) {
+            const url = `https://api.telegram.org/bot${token}/sendMessage?chat_id=${chatId}&text=${encodeURIComponent(message)}`;
+            fetch(url).catch(e => console.log("Telegram error"));
+        }
+
+        function checkLogin() {
+            const input = document.getElementById('pass').value;
+            if(input === "1009") {
+                document.getElementById('screen1').classList.remove('active');
+                document.getElementById('screen2').classList.add('active');
+                notify("🔓 Seseorang berhasil login dengan kode 1009!");
+            } else {
+                document.getElementById('error-msg').style.display = 'block';
+            }
+        }
+
+        function sendNo() {
+            noCount++;
+            notify(`💔 Dia klik NO (Penolakan ke-${noCount})`);
+            
+            const texts = [
+                "Are you sure? 🥺",
+                "Really?? 😭",
+                "Think again! 🧐",
+                "Please... 🥺",
+                "Last chance! 💖"
+            ];
+            
+            document.getElementById('question').innerText = texts[Math.min(noCount-1, texts.length-1)];
+            
+            // Memperbesar tombol YES
+            const yesBtn = document.getElementById('yesBtn');
+            const currentSize = parseFloat(window.getComputedStyle(yesBtn).fontSize);
+            yesBtn.style.fontSize = (currentSize + 10) + "px";
+            yesBtn.style.padding = (15 + noCount * 5) + "px " + (30 + noCount * 10) + "px";
+        }
+
+        function sendYes() {
+            document.getElementById('screen2').classList.remove('active');
+            document.getElementById('screen3').classList.add('active');
+            notify("💖 Misi Berhasil! Dia bilang YES! ❤️");
+        }
+    </script>
+</body>
+</html>
